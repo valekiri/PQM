@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Block Quest Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#cfe8b8;--card:#fffdf6;--ink:#1f2a1a;--muted:#55664b;--line:#3a3a3a;--btn:#e9e4d4;--btnh:#d9d2bb;--good:#2e7d32;--bad:#c62828;--gold:#f2b705;--grass:#5fae3b;--dirt:#8b5a2b;--stone:#8a8a8a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16210f;--card:#232a1d;--ink:#eef3e6;--muted:#a9b79b;--line:#0c0c0c;--btn:#33402a;--btnh:#41513a;--grass:#4a9a2d;--dirt:#6e4620;--stone:#6d6d6d}}
+:root[data-theme="dark"]{--bg:#16210f;--card:#232a1d;--ink:#eef3e6;--muted:#a9b79b;--line:#0c0c0c;--btn:#33402a;--btnh:#41513a;--grass:#4a9a2d;--dirt:#6e4620;--stone:#6d6d6d}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;min-height:100vh;padding:12px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-family:"Press Start 2P","Courier New",monospace;font-size:clamp(14px,4.2vw,22px);text-align:center;margin:8px 0 14px;line-height:1.4}
+.board{--s:clamp(32px,8.5vw,42px);--gap:38px;display:flex;flex-direction:column;gap:var(--gap);margin:34px 0 20px;padding:0 2px}
+.row{display:flex;justify-content:space-around;align-items:center;position:relative;height:var(--s)}
+.row.rev{flex-direction:row-reverse}
+.row::before{content:"";position:absolute;left:calc(100%/12);right:calc(100%/12);top:50%;height:12px;margin-top:-6px;background:repeating-linear-gradient(90deg,var(--dirt) 0 12px,#d9c28a 12px 16px);border:2px solid var(--line);border-left:0;border-right:0}
+.row:first-child::after{content:"";position:absolute;right:calc(100%/12 - 6px);top:50%;width:12px;height:calc(100% + var(--gap));background:var(--dirt);border:2px solid var(--line);border-top:0;border-bottom:0}
+.tile{width:var(--s);height:var(--s);flex:none;position:relative;z-index:1;border-radius:50%;border:3px solid var(--line);background:var(--grass);box-shadow:inset 0 -6px 0 var(--dirt);display:flex;align-items:center;justify-content:center;font:bold 12px "Courier New",monospace;color:#fff;text-shadow:1px 1px 0 #000}
+.tile.done{background:var(--gold);box-shadow:inset 0 -6px 0 #b8860b}
+.tile.finish{background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/50% 50%;box-shadow:none}
+.tile.start{background:var(--stone);box-shadow:inset 0 -6px 0 #555}
+.tile.finish span{font-size:18px;text-shadow:none}
+.pawn{position:absolute;bottom:30%;left:50%;width:34px;height:56px;transform:translateX(-50%);transition:all .3s;z-index:3;pointer-events:none;filter:drop-shadow(0 3px 0 #0005)}
+.pawn i{display:block;position:relative;width:26px;height:24px;margin:0 auto;background:#c68a5e;border:3px solid #000;border-bottom:0;box-shadow:inset 0 8px 0 #4a2f1b}
+.pawn i::before{content:"";position:absolute;left:3px;top:11px;width:4px;height:4px;background:#2a1a10;box-shadow:12px 0 #2a1a10}
+.pawn b{display:block;width:34px;height:22px;background:#2aa6b8;border:3px solid #000;box-shadow:inset 0 -6px 0 #3b3fa8}
+.pawn::after{content:"";display:block;width:22px;height:10px;margin:0 auto;background:#4a4aa8;border:3px solid #000;border-top:0}
+.hop{animation:hop .5s}
+@keyframes hop{50%{transform:translateX(-50%) translateY(-18px)}}
+.card{background:var(--card);border:4px solid var(--line);padding:16px;box-shadow:6px 6px 0 var(--line)}
+.meta{display:flex;justify-content:space-between;font:11px "Press Start 2P","Courier New",monospace;color:var(--muted);margin-bottom:12px}
+.pic{width:92px;height:92px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:52px;border:4px solid var(--line);image-rendering:pixelated;background:
+conic-gradient(#0003 25%,#0000 0 50%,#0003 0 75%,#0000 0) 0 0/16px 16px,var(--pic,#6aa84f)}
+.q{font-size:clamp(17px,4.6vw,22px);font-weight:bold;text-align:center;margin:0 0 14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-size:16px;padding:12px 8px;background:var(--btn);color:var(--ink);border:3px solid var(--line);cursor:pointer;box-shadow:3px 3px 0 var(--line);min-height:52px}
+.opt:hover:not(:disabled){background:var(--btnh)}
+.opt:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.opt:disabled{opacity:.55;cursor:not-allowed}
+.opt.wrong{background:var(--bad);color:#fff;text-decoration:line-through;opacity:.8}
+.opt.right{background:var(--good);color:#fff;opacity:1}
+.msg{min-height:48px;margin-top:14px;text-align:center;font-weight:bold;font-size:17px}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--good)}
+.big{font-family:"Press Start 2P","Courier New",monospace;font-size:30px;display:block;margin-top:6px}
+.end{text-align:center}
+.end .pic{font-size:60px}
+.play{font:inherit;font-weight:bold;font-size:17px;padding:12px 22px;background:var(--good);color:#fff;border:3px solid var(--line);box-shadow:3px 3px 0 var(--line);cursor:pointer;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⛏️ BLOCK QUEST ⛏️</h1>
+  <div class="board" id="board"></div>
+  <div class="card" id="card"></div>
+</div>
+<script>
+const Q = [
+  {i:"🟪",c:"#3b2a5c",q:"Which block do you need to build a Nether portal?",a:"Obsidian",w:["Cobblestone","Diamond Block","Bedrock","Sand","Glass"]},
+  {i:"💥",c:"#5fae3b",q:"Which mob explodes when it gets close to you?",a:"Creeper",w:["Zombie","Skeleton","Spider","Enderman","Slime"]},
+  {i:"💎",c:"#6b6b6b",q:"What do you get when you mine diamond ore with an iron pickaxe?",a:"A diamond",w:["Coal","Iron ingot","Emerald","Gold nugget","Redstone dust"]},
+  {i:"⛏️",c:"#8b5a2b",q:"What do you craft a wooden pickaxe from?",a:"Planks and sticks",w:["Stone and sticks","Iron and sticks","Dirt and string","Wool and planks","Planks and coal"]},
+  {i:"🐺",c:"#7a9a5a",q:"Which animal can you tame with bones?",a:"Wolf",w:["Cat","Horse","Pig","Parrot","Fox"]},
+  {i:"🌙",c:"#1c2a4a",q:"What is the best way to survive your first night?",a:"Build or dig a shelter",w:["Stand still in the open","Jump in lava","Stare at Endermen","Feed the zombies","Take a nap on the grass"]},
+  {i:"🐉",c:"#2a1a3a",q:"What is the name of the dragon boss in the End dimension?",a:"Ender Dragon",w:["Wither","Warden","Blaze","Ghast","Elder Guardian"]},
+  {i:"🛏️",c:"#a33a3a",q:"What do you use to make a bed?",a:"Wool and planks",w:["Leather and sticks","Stone and string","Gold and wool","Sand and planks","Paper and sticks"]},
+  {i:"🧨",c:"#4a4a4a",q:"Which mob drops gunpowder when defeated?",a:"Creeper",w:["Cow","Zombie","Spider","Squid","Chicken"]},
+  {i:"👁️",c:"#2b1b3d",q:"What happens if you look an Enderman in the eyes?",a:"It gets angry and attacks you",w:["It gives you a gift","It turns into a pig","It falls asleep","It disappears forever","It builds you a house"]}
+];
+const WAIT = 10;
+let cur = 0, tiles = [], pawn, timer = null;
+
+function buildBoard(){
+  const b = document.getElementById("board");
+  b.innerHTML = "";
+  tiles = [];
+  const rows = [0,1].map((r) => {
+    const d = document.createElement("div");
+    d.className = "row" + (r ? " rev" : "");
+    b.appendChild(d);
+    return d;
+  });
+  for (let n = 0; n < 12; n++){
+    const t = document.createElement("div");
+    t.className = "tile" + (n === 0 ? " start" : n === 11 ? " finish" : "");
+    t.innerHTML = n === 0 ? "GO" : n === 11 ? "<span>🏁</span>" : n;
+    tiles.push(t);
+    rows[n < 6 ? 0 : 1].appendChild(t);
+  }
+  pawn = document.createElement("div");
+  pawn.className = "pawn";
+  pawn.innerHTML = "<i></i><b></b>";
+}
+function place(pos, hop){
+  tiles.forEach((t, n) => t.classList.toggle("done", n > 0 && n < 11 && n < pos));
+  tiles[pos].appendChild(pawn);
+  if (hop){ pawn.classList.remove("hop"); void pawn.offsetWidth; pawn.classList.add("hop"); }
+}
+function shuffle(a){
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function show(){
+  const q = Q[cur];
+  const card = document.getElementById("card");
+  card.innerHTML =
+    '<div class="meta"><span>Question ' + (cur + 1) + ' / 10</span><span>Step ' + cur + '</span></div>' +
+    '<div class="pic" style="--pic:' + q.c + '">' + q.i + '</div>' +
+    '<p class="q"></p><div class="opts"></div><div class="msg" id="msg">Pick an answer!</div>';
+  card.querySelector(".q").textContent = q.q;
+  const opts = card.querySelector(".opts");
+  shuffle([q.a].concat(q.w)).forEach((text) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = text;
+    b.onclick = () => answer(b, text === q.a);
+    opts.appendChild(b);
+  });
+}
+function setMsg(html, cls){
+  const m = document.getElementById("msg");
+  m.className = "msg " + (cls || "");
+  m.innerHTML = html;
+}
+function answer(btn, ok){
+  const all = [...document.querySelectorAll(".opt")];
+  all.forEach((b) => b.disabled = true);
+  if (ok){
+    btn.classList.add("right");
+    setMsg("✅ Correct! Moving forward…", "good");
+    place(cur + 1, true);
+    setTimeout(() => {
+      cur++;
+      if (cur >= 10) finish(); else show();
+    }, 1300);
+    return;
+  }
+  btn.classList.add("wrong");
+  let s = WAIT;
+  const tick = () => setMsg("❌ That’s incorrect! Try again in<span class=\"big\">" + s + "</span>", "bad");
+  tick();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    s--;
+    if (s <= 0){
+      clearInterval(timer);
+      all.forEach((b) => { if (!b.classList.contains("wrong")) b.disabled = false; });
+      setMsg("Okay, try another answer!", "");
+    } else tick();
+  }, 1000);
+}
+function finish(){
+  place(11, true);
+  document.getElementById("card").innerHTML =
+    '<div class="end"><div class="pic" style="--pic:#f2b705">🏆</div>' +
+    '<p class="q">You reached the finish line!</p>' +
+    '<p>You answered all 10 questions. You are a true Minecraft master! 🎉</p>' +
+    '<button class="play" id="again">Play again</button></div>';
+  document.getElementById("again").onclick = start;
+}
+function start(){
+  cur = 0;
+  buildBoard();
+  place(0, false);
+  show();
+}
+start();
+</script>
+</body>
+</html>
